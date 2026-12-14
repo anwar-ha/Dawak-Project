@@ -1,0 +1,10 @@
+# Generated Android packages and private signing/configuration material
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+.env
+.env.*
+local.properties
+

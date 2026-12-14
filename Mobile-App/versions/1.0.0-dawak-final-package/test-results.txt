@@ -1,0 +1,14 @@
+catalog size 1783
+Give me Panadol at 8 PM {'schema_version': 1, 'status': 'ok', 'schedule': [{'medicine': 'Panadol', 'times': ['20:00'], 'repeat': 'daily'}], 'suggestions': [], 'issues': [], 'messages': [], 'medicine_details': [{'medicine': 'Panadol', 'generic_name': 'Paracetamol'}]}
+Take Brufen at 8 AM and 9 PM {'schema_version': 1, 'status': 'ok', 'schedule': [{'medicine': 'Brufen', 'times': ['08:00', '21:00'], 'repeat': 'daily'}], 'suggestions': [], 'issues': [], 'messages': [], 'medicine_details': [{'medicine': 'Brufen', 'generic_name': 'Ibuprofen'}]}
+Give me Abimol at 8 PM {'schema_version': 1, 'status': 'ok', 'schedule': [{'medicine': 'Abimol', 'times': ['20:00'], 'repeat': 'daily'}], 'suggestions': [], 'issues': [], 'messages': [], 'medicine_details': [{'medicine': 'Abimol', 'generic_name': None}]}
+Take Panadol and Brufen at 8 PM {'schema_version': 1, 'status': 'needs_review', 'schedule': [], 'suggestions': [], 'issues': ['missing_time'], 'messages': ['Panadol: supply an explicit clock time.']}
+Take Panadol at 8 PM tomorrow {'schema_version': 1, 'status': 'unsupported', 'schedule': [], 'suggestions': [], 'issues': ['non_daily_date'], 'messages': ['Panadol: A specific or relative date is outside the daily-only MVP.']}
+Take Xylovanta at 9 AM {'schema_version': 1, 'status': 'needs_review', 'schedule': [], 'suggestions': [], 'issues': ['missing_medicine'], 'messages': ['No exact medicine-name match was found. Choose a suggestion or edit the text to a known name.']}
+slot options Choose a compartment
+Compartment 1
+Compartment 2
+Compartment 3
+Compartment 4
+contract {'version': 1797191426, 'doses': {'d1': {'medicine': 'Xylovanta', 'time': '09:00', 'compartment': 1, 'enabled': True}}}
+errors []

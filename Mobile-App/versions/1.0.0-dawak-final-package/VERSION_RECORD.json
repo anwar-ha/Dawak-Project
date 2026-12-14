@@ -1,0 +1,56 @@
+{
+  "milestone": "1.0.0-dawak-final-package",
+  "original_file": "Dawak_final version.zip",
+  "original_modified": "2026-12-14T08:34:04",
+  "source_package_sha256": "33c1ab8f0d63adbe5d451a81c472e3effa66b9683e715e16cfae6ad43f71d478",
+  "sanitized_config_fields": [
+    {
+      "field": "apiKey",
+      "replacements": 1
+    },
+    {
+      "field": "projectId",
+      "replacements": 1
+    },
+    {
+      "field": "authDomain",
+      "replacements": 1
+    },
+    {
+      "field": "databaseURL",
+      "replacements": 1
+    },
+    {
+      "field": "storageBucket",
+      "replacements": 0
+    },
+    {
+      "field": "messagingSenderId",
+      "replacements": 0
+    },
+    {
+      "field": "appId",
+      "replacements": 0
+    },
+    {
+      "field": "writerUid",
+      "replacements": 0
+    },
+    {
+      "field": "writer_uid",
+      "replacements": 0
+    },
+    {
+      "field": "writerUID",
+      "replacements": 0
+    },
+    {
+      "field": "writerUid",
+      "replacements": 1,
+      "syntax": "assignment"
+    }
+  ],
+  "dose-ui.html_sha256": "b16801449d024b0b6bd98666ab03fae4c6f1ca84cefbe6ff01af22cb1bb6e7ec",
+  "student2-parser.js_sha256": "9866cbb8600a2e03676300b415b798240f0309f96d8adb115d123c752ae224eb",
+  "medicine_catalog.json_sha256": "dba58e10b758d61b5e8d38f2f8ad113267a8afb89ab462a3a59991c45ee60e03"
+}

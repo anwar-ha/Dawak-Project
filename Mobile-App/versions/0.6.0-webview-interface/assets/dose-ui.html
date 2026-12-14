@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Smart Medical Dispenser</title>
+<style>
+:root {
+    --primary-blue: #0062a8;
+    --btn-blue: #0088cc;
+    --success-green: #1e7e34;
+    --dark-grey: #424242;
+    --danger-red: #d32f2f;
+    --bg-canvas: #e9eef5;
+    --card-bg: #ffffff;
+    --text-dark: #1a202c;
+    --text-label: #4a5568;
+    --border-subtle: #cbd5e0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-canvas);
+    color: var(--text-dark);
+    padding: 12px;
+    min-height: 100vh;
+}
+
+/* App Header Bar */
+.app-header {
+    background-color: var(--primary-blue);
+    color: #ffffff;
+    padding: 14px 18px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 98, 168, 0.2);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.app-header h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* UI Card Structure */
+.card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+/* Voice Microphone Card */
+.mic-card {
+    text-align: center;
+    padding: 24px 12px;
+}
+
+.mic-button {
+    width: 76px;
+    height: 76px;
+    background-color: var(--btn-blue);
+    border-radius: 50%;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 136, 204, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px auto;
+}
+
+.mic-button:active {
+    transform: scale(0.93);
+    box-shadow: 0 2px 8px rgba(0, 136, 204, 0.5);
+}
+
+.mic-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* Form Input Card */
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input[type="text"], select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+    background-color: #fafafa;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+input[type="text"]:focus, select:focus {
+    border-color: var(--primary-blue);
+    background-color: #ffffff;
+}
+
+/* Action Buttons Row */
+.btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.btn {
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-add {
+    background-color: var(--success-green);
+}
+
+.btn-clear {
+    background-color: var(--dark-grey);
+}
+
+.btn:active {
+    transform: translateY(1px);
+    opacity: 0.9;
+}
+
+/* Active Prescriptions Card */
+.schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #edf2f7;
+}
+
+.med-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-left: 5px solid #cbd5e0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+}
+
+/* Compartment Accent Border & Badges */
+.med-item.comp-1 { border-left-color: #0088cc; background-color: #f0f8ff; }
+.med-item.comp-2 { border-left-color: #e65100; background-color: #fff8f0; }
+.med-item.comp-3 { border-left-color: #1e7e34; background-color: #f0fff4; }
+.med-item.comp-4 { border-left-color: #7b1fa2; background-color: #fdf0ff; }
+
+.comp-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 6px;
+    color: #ffffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.badge-1 { background-color: #0088cc; }
+.badge-2 { background-color: #e65100; }
+.badge-3 { background-color: #1e7e34; }
+.badge-4 { background-color: #7b1fa2; }
+
+.med-info {
+    flex-grow: 1;
+    margin: 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.delete-btn {
+    background: #ffebee;
+    border: none;
+    color: var(--danger-red);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-btn:active {
+    background: #ffcdd2;
+}
+
+.empty-state {
+    text-align: center;
+    color: #a0aec0;
+    padding: 16px 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+</style>
+<style>
+:root {
+    --primary-blue: #173f46;
+    --btn-blue: #f17856;
+    --success-green: #f17856;
+    --dark-grey: #e8efeb;
+    --danger-red: #b84d42;
+    --bg-canvas: #edf5f2;
+    --card-bg: #ffffff;
+    --text-dark: #18383d;
+    --text-label: #637a7b;
+    --border-subtle: #dce8e4;
+    --lime: #e1f36f;
+    --shadow: 0 18px 48px rgba(23, 63, 70, .09);
+}
+
+* { font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+body { max-width: 1180px; margin: 0 auto; padding: 28px 32px 48px; }
+.app-shell { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 20px; }
+.app-header { grid-column: 1 / -1; color: var(--text-dark); background: transparent; padding: 0 2px 8px; border-radius: 0; box-shadow: none; justify-content: space-between; text-align: left; margin-bottom: 4px; }
+.brand-lockup { display: flex; align-items: center; gap: 14px; }
+.brand-mark { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: var(--lime); background: var(--primary-blue); }
+.brand-copy small, .eyebrow { color: #698181; font-size: 11px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+.app-header h1 { font-family: Georgia, "Times New Roman", serif; font-size: 23px; line-height: 1.2; margin-top: 3px; }
+.connection-status { color: #22625f; background: #d9eee7; padding: 9px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.hero-panel { grid-column: 1 / -1; min-height: 290px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 34px 42px; border-radius: 24px; color: #f8fffb; background-color: #173f46; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 34px 34px; box-shadow: var(--shadow); isolation: isolate; }
+.hero-panel::before, .hero-panel::after { content: ""; position: absolute; z-index: -1; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; }
+.hero-panel::before { width: 360px; height: 360px; right: 7%; top: -190px; }
+.hero-panel::after { width: 500px; height: 500px; right: -2%; top: -260px; }
+.hero-copy { max-width: 510px; position: relative; z-index: 1; }
+.hero-copy .eyebrow { color: #e1f36f; }
+.hero-copy h2 { font: 700 clamp(32px, 4vw, 48px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: 0; margin: 13px 0 12px; }
+.hero-copy p { color: #d1e4df; font-size: 15px; line-height: 1.65; max-width: 430px; }
+.hero-stats { display: flex; gap: 26px; margin-top: 24px; }
+.hero-stat strong { display: block; color: var(--lime); font: 700 25px/1 Georgia, serif; }
+.hero-stat span { display: block; margin-top: 6px; color: #d1e4df; font-size: 11px; }
+.hero-art { flex: 0 0 34%; max-width: 360px; min-width: 225px; }
+.hero-art svg { width: 100%; height: auto; filter: drop-shadow(0 18px 16px rgba(0,0,0,.2)); }
+.card { border-radius: 18px; border: 1px solid var(--border-subtle); padding: 24px; margin: 0; box-shadow: 0 8px 28px rgba(27,56,42,.045); }
+.card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
+.card-heading h2 { font: 700 22px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0; margin-top: 5px; }
+.heading-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: #ffebe4; color: #c65a42; }
+.mic-card { display: flex; align-items: center; gap: 14px; padding: 0; text-align: left; }
+.mic-button { width: 48px; height: 48px; flex: 0 0 48px; margin: 0; border-radius: 15px; background: #ffebe4; color: #ba513b; box-shadow: none; }
+.mic-button svg { width: 22px; height: 22px; }
+.mic-label { color: var(--text-dark); font-size: 13px; text-align: left; text-transform: none; letter-spacing: 0; }
+.form-group { margin-bottom: 18px; }
+.form-group label { font-size: 11px; letter-spacing: .8px; }
+input[type="text"], select { min-height: 48px; border: 1px solid var(--border-subtle); border-radius: 10px; background: #f7fbf9; font-size: 14px; }
+input[type="text"]:focus, select:focus { border-color: #31817b; box-shadow: 0 0 0 3px rgba(49,129,123,.14); }
+.btn-grid { gap: 10px; margin-top: 22px; }
+.btn { min-height: 46px; border-radius: 10px; font-size: 13px; }
+.btn-add { background: var(--success-green); box-shadow: 0 7px 16px rgba(241,120,86,.22); }
+.btn-add:hover { background: #dc6446; transform: translateY(-1px); }
+.btn-clear { color: #496765; background: #e8efeb; }
+.schedule-header { border: 0; margin: 0 0 17px; padding: 0; font-size: 22px; font-family: Georgia, "Times New Roman", serif; }
+.schedule-title-wrap { display: flex; flex-direction: column; gap: 5px; }
+.schedule-title-wrap small { color: var(--text-label); font: 500 12px "Trebuchet MS", sans-serif; }
+.count-chip { color: #22625f; background: #d9eee7; border-radius: 999px; padding: 6px 10px; font: 700 11px "Trebuchet MS", sans-serif; white-space: nowrap; }
+.med-item { border: 0; border-left: 4px solid #23877c; border-radius: 11px; background: #e8f5f0; box-shadow: none; padding: 13px 12px; gap: 10px; }
+.med-item.comp-2 { border-left-color: #f17856; background: #fff0e9; }
+.med-item.comp-3 { border-left-color: #d6ad36; background: #f8f5df; }
+.med-item.comp-4 { border-left-color: #6688a0; background: #eaf1f5; }
+.comp-badge { border-radius: 7px; padding: 6px 8px; font-size: 9px; }
+.badge-1 { background: #226f68; }.badge-2 { background: #c65a42; }.badge-3 { background: #a07a18; }.badge-4 { background: #55748d; }
+.med-info { font-size: 13px; overflow-wrap: anywhere; }
+.delete-btn { flex: 0 0 30px; }
+.empty-state { color: #637a7b; background: #f4f9f7; border: 1px dashed #cbded8; border-radius: 12px; padding: 26px 12px; font-size: 13px; }
+.panel-note { color: var(--text-label); font-size: 11px; margin-top: 17px; line-height: 1.5; }
+@media (max-width: 760px) {
+    body { padding: 18px 16px 30px; }
+    .app-shell { grid-template-columns: 1fr; gap: 14px; }
+    .app-header, .hero-panel { grid-column: 1; }
+    .hero-panel { min-height: 250px; padding: 26px 24px; }
+    .hero-art { min-width: 170px; flex-basis: 36%; margin-right: -15px; }
+    .hero-copy h2 { font-size: 34px; }
+    .hero-copy p { font-size: 13px; }
+    .card { padding: 20px; }
+}
+@media (max-width: 470px) {
+    body { padding: 14px 12px 24px; }
+    .app-header { align-items: flex-start; }
+    .brand-mark { width: 42px; height: 42px; }
+    .brand-copy small { font-size: 9px; }
+    .app-header h1 { font-size: 18px; }
+    .connection-status { font-size: 10px; padding: 7px 9px; }
+    .hero-panel { min-height: 260px; align-items: flex-start; padding: 23px 20px; }
+    .hero-copy { max-width: 72%; }
+    .hero-copy h2 { font-size: 31px; }
+    .hero-art { position: absolute; right: -18px; bottom: 8px; width: 50%; min-width: 0; opacity: .95; }
+    .hero-stats { gap: 18px; margin-top: 20px; }
+    .hero-stat strong { font-size: 21px; }
+    .card-heading h2, .schedule-header { font-size: 20px; }
+    .btn { padding: 11px 8px; font-size: 12px; }
+    .med-item { align-items: flex-start; flex-wrap: wrap; }
+    .med-info { order: 3; flex-basis: 100%; margin: 2px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+:root { --ink: #173c43; --mint: #dcefe9; --coral: #f17856; --yellow: #e1f36f; }
+html { min-height: 100%; background: var(--bg-canvas); scroll-behavior: smooth; }
+body { max-width: none; min-height: 100vh; padding: 0; background: var(--bg-canvas); color: var(--ink); }
+.app-shell { width: min(100%, 980px); min-height: 100vh; margin: 0 auto; padding: 18px 24px calc(108px + env(safe-area-inset-bottom)); }
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0 17px; margin: 0; }
+.brand-lockup { min-width: 0; gap: 11px; }
+.brand-mark { width: 43px; height: 43px; flex: 0 0 43px; border-radius: 14px; color: var(--yellow); background: var(--ink); }
+.brand-copy small { color: #63817e; font-size: 9px; letter-spacing: 1.15px; }
+.brand-copy small { letter-spacing: .9px; }
+.app-header h1 { margin-top: 2px; color: var(--ink); font: 700 18px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0; white-space: nowrap; }
+.voice-button { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border: 0; border-radius: 14px; color: #fff; background: var(--coral); box-shadow: 0 6px 15px rgba(241,120,86,.2); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.voice-button:hover { transform: translateY(-2px); box-shadow: 0 9px 18px rgba(241,120,86,.28); }
+.voice-button:active { transform: scale(.96); }
+.voice-button svg { width: 23px; height: 23px; }
+.voice-button.is-listening { color: var(--ink); background: var(--yellow); animation: voice-pulse 1.4s ease-in-out infinite; }
+.btn:active { transform: translateY(1px); }
+.page-tabs { position: fixed; z-index: 30; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 24px), 460px); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; margin: 0; border: 1px solid var(--border-subtle); border-radius: 17px; background: rgba(255,255,255,.96); box-shadow: 0 10px 32px rgba(23,60,67,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.page-tab { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: 12px; color: #64807c; background: transparent; font: 700 13px "Trebuchet MS", sans-serif; cursor: pointer; }
+.page-tab svg { width: 18px; height: 18px; }
+.page-tab.active { color: var(--ink); background: #fff; box-shadow: 0 2px 8px rgba(23,60,67,.08); }
+[hidden] { display: none !important; }
+.page { display: none; animation: page-in .22s ease both; }
+.page.active { display: grid; }
+#homePage { grid-template-columns: minmax(0, 1fr) minmax(310px, .92fr); align-items: start; gap: 17px; }
+#homePage { grid-template-columns: minmax(0, 1fr); }
+#homePage { grid-template-columns: minmax(0, 1fr); }
+.voice-stage { display: grid; justify-items: center; gap: 8px; padding: 14px 12px 16px; margin: 0 0 20px; border-radius: 14px; background: #f0f8f5; text-align: center; }
+.voice-stage .voice-button { width: 78px; height: 78px; flex-basis: 78px; border: 7px solid #d5ebe4; border-radius: 50%; box-shadow: 0 8px 18px rgba(241,120,86,.23); }
+.voice-stage .voice-button:hover { box-shadow: 0 11px 22px rgba(241,120,86,.28); }
+.voice-stage .voice-button svg { width: 30px; height: 30px; }
+.voice-title { color: var(--ink); font: 700 16px/1.2 Georgia, "Times New Roman", serif; }
+.voice-status { min-height: 18px; margin: -8px 0 14px; color: var(--text-label); font-size: 12px; }
+.add-card { grid-column: 1 / -1; width: min(100%, 620px); justify-self: center; }
+.capacity-card { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: 15px; background: #fff; box-shadow: 0 6px 20px rgba(23,63,70,.05); margin: 0 0 14px; }
+.capacity-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.capacity-heading h2 { margin-top: 2px; color: var(--ink); font: 700 16px/1.2 Georgia, "Times New Roman", serif; }
+.capacity-total { display: flex; align-items: baseline; gap: 5px; color: var(--text-label); font-size: 11px; }
+.capacity-total strong { color: var(--ink); font: 700 19px/1 Georgia, "Times New Roman", serif; }
+.capacity-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.slot-status { min-width: 0; min-height: 53px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 5px; border: 1px solid #cfe2dc; border-radius: 10px; color: #226f68; background: #edf7f3; cursor: pointer; }
+.slot-status:hover:not(:disabled) { border-color: #77aa9d; background: #e2f1eb; }
+.slot-status.used { border-color: #f3d0c5; color: #a64e40; background: #fff2ec; cursor: default; }
+.slot-number { font: 700 13px/1 Georgia, "Times New Roman", serif; }
+.slot-status small { font: 700 10px/1.2 "Trebuchet MS", sans-serif; }
+.capacity-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-label); font-size: 11px; }
+.capacity-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.capacity-legend strong { color: var(--ink); font-size: 12px; }
+.capacity-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #f17856; }
+.capacity-dot.free { background: #4a9b87; }
+.toast-notice { position: fixed; z-index: 50; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); width: min(calc(100% - 32px), 420px); display: flex; align-items: center; gap: 10px; padding: 12px 15px; border: 1px solid #cfe2dc; border-radius: 12px; color: #173c43; background: #fff; box-shadow: 0 10px 28px rgba(23,60,67,.16); font: 700 13px/1.35 "Trebuchet MS", sans-serif; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .18s ease, transform .18s ease; }
+.toast-notice.visible { opacity: 1; transform: translate(-50%, 0); }
+.toast-notice.error { border-color: #efc9bd; color: #8e3f35; background: #fff8f5; }
+.toast-symbol { width: 23px; height: 23px; flex: 0 0 23px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #398874; font: 700 14px/1 "Trebuchet MS", sans-serif; }
+.toast-notice.error .toast-symbol { background: #c65a42; }
+.add-card select:disabled { color: #819492; background: #e9efed; }
+.btn-add:disabled { cursor: not-allowed; opacity: .52; box-shadow: none; }
+.slot-availability { margin: -7px 0 15px; color: #5f7977; font-size: 12px; }
+.hero-panel { grid-column: 1 / -1; min-height: 245px; padding: 27px 32px; border-radius: 22px; }
+.hero-copy h2 { font-size: 39px; }
+.hero-copy p { max-width: 390px; }
+.hero-art { flex-basis: 31%; min-width: 205px; }
+.card { min-width: 0; padding: 22px; border-radius: 17px; background: #fff; box-shadow: 0 8px 25px rgba(23,63,70,.055); }
+.card-heading { align-items: center; margin-bottom: 20px; }
+.card-heading h2, .schedule-header { color: var(--ink); }
+.card-heading h2 { font-size: 21px; }
+.form-group label { color: #587574; }
+input[type="text"], select { min-height: 50px; border-radius: 11px; color: var(--ink); background: #f5faf8; }
+.form-group { margin-bottom: 17px; }
+.btn-grid { grid-template-columns: 1fr; margin-top: 20px; }
+.btn { min-height: 49px; border-radius: 12px; }
+.btn-add { color: #fff; background: var(--ink); box-shadow: 0 7px 16px rgba(23,60,67,.16); }
+.btn-add:hover { background: #245c61; }
+.panel-note { margin: 13px 0 0; color: #68827e; font-size: 12px; }
+.page-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 8px 2px 18px; }
+.page-title h2 { margin: 4px 0 5px; color: var(--ink); font: 700 30px/1.12 Georgia, "Times New Roman", serif; }
+.page-title p { color: var(--text-label); font-size: 13px; }
+.page-title .eyebrow { color: #63817e; }
+.page-title .btn { flex: 0 0 auto; }
+.schedule-card { width: 100%; }
+.schedule-header { align-items: center; }
+.schedule-title-wrap { gap: 5px; }
+.schedule-title-wrap > span:nth-child(2) { font: 700 20px/1.2 Georgia, "Times New Roman", serif; }
+.schedule-header .clear-button { flex: 0 0 auto; }
+.clear-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 11px; border: 1px solid #f1d8d1; border-radius: 10px; color: #a64e40; background: #fff5f1; font: 700 11px "Trebuchet MS", sans-serif; cursor: pointer; }
+.clear-button svg { width: 16px; height: 16px; }
+.med-item { min-height: 62px; align-items: center; margin-bottom: 9px; border-left-width: 4px; }
+.comp-badge { border-radius: 7px; }
+.med-info { min-width: 0; line-height: 1.45; }
+.delete-btn { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; color: #ad5144; background: #fff; }
+.delete-btn:hover { background: #ffe2d9; }
+.empty-state { padding: 30px 18px; line-height: 1.6; }
+@keyframes page-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes voice-pulse { 50% { box-shadow: 0 0 0 8px rgba(225,243,111,.25), 0 9px 22px rgba(23,60,67,.12); } }
+@media (max-width: 760px) {
+    .app-shell { width: min(100%, 580px); padding: 13px 18px calc(108px + env(safe-area-inset-bottom)); }
+    .app-header { padding: 7px 0 14px; }
+    #homePage { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+    .hero-panel { grid-column: 1; min-height: 245px; }
+    .hero-art { min-width: 170px; }
+    .card { padding: 20px; }
+    .page-title { padding-top: 3px; }
+}
+@media (max-width: 430px) {
+    .app-shell { padding-right: 14px; padding-left: 14px; }
+    .app-header { gap: 8px; }
+    .brand-lockup { gap: 8px; }
+    .brand-copy small { font-size: 8px; }
+    .app-header h1 { max-width: none; font-size: 15px; }
+    .capacity-card { gap: 7px; padding: 10px; }
+    .slot-status { min-height: 40px; }
+    .voice-stage { gap: 5px; padding: 9px 10px 10px; margin-bottom: 13px; }
+    .add-card .card-heading { margin-bottom: 14px; }
+    .voice-stage .voice-button { width: 72px; height: 72px; flex-basis: 72px; }
+    .capacity-card { gap: 10px; padding: 12px; }
+    .capacity-slots { gap: 5px; }
+    .slot-status { min-height: 47px; gap: 4px; padding: 6px 3px; }
+    .slot-status small { font-size: 9px; }
+    .capacity-legend { font-size: 10px; }
+    .page-tab { min-height: 46px; font-size: 12px; }
+    .hero-panel { min-height: 235px; padding: 22px 18px; }
+    .hero-copy { max-width: 72%; }
+    .hero-copy h2 { font-size: 31px; }
+    .hero-copy p { max-width: 230px; font-size: 12px; }
+    .hero-art { right: -14px; bottom: 4px; width: 48%; min-width: 0; }
+    .hero-stats { gap: 16px; margin-top: 17px; }
+    .hero-stat strong { font-size: 21px; }
+    .page-title { align-items: flex-start; }
+    .page-title h2 { font-size: 27px; }
+    .page-title .btn { min-height: 42px; padding: 9px 10px; font-size: 11px; }
+    .schedule-header { align-items: flex-start; flex-wrap: wrap; }
+    .schedule-header .clear-button { margin-left: auto; }
+    .med-item { flex-wrap: wrap; align-items: center; }
+    .med-info { order: 3; flex-basis: 100%; margin: 2px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .voice-button.is-listening { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="app-header">
+        <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.2 4.2a5.6 5.6 0 0 1 7.9 7.9l-4 4a5.6 5.6 0 0 1-7.9-7.9z"/><path d="m8 8 8 8"/></svg></span>
+            <div class="brand-copy"><h1>Smart Medical Dispenser</h1><small>Medication Reminder</small></div>
+        </div>
+    </header>
+
+    <section class="capacity-card" aria-labelledby="capacityTitle">
+        <div class="capacity-heading"><div><span class="eyebrow">DISPENSER STATUS</span><h2 id="capacityTitle">Your compartments</h2></div><span class="capacity-total"><strong id="medicineCount">00</strong> of 04 used</span></div>
+        <div class="capacity-slots" id="capacitySlots" aria-label="Compartment availability"></div>
+        <div class="capacity-legend" aria-live="polite"><span><i class="capacity-dot"></i><strong id="usedSlotCount">0</strong> used</span><span><i class="capacity-dot free"></i><strong id="availableSlotCount">4</strong> free</span><span id="nextSlotLabel">Next open: Compartment 1</span></div>
+    </section>
+
+    <main>
+        <section class="page active" id="homePage" aria-labelledby="addHeading">
+            <section class="card add-card" aria-labelledby="addHeading">
+                <div class="card-heading"><div><span class="eyebrow">ADD MEDICINE</span><h2 id="addHeading">Add a medication</h2></div></div>
+                <div class="voice-stage">
+                    <button class="voice-button" id="voiceButton" type="button" onclick="triggerVoiceInput()" aria-label="Speak a medicine name" title="Speak a medicine name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3m-3 0h6"/></svg></button>
+                    <div class="voice-title">Tap to speak</div>
+                    <p class="voice-status" id="voiceStatus" aria-live="polite">Your words will appear below so you can review them.</p>
+                </div>
+                <div class="form-group"><label for="medText">REVIEW OR EDIT MEDICINE NAME</label><input type="text" id="medText" placeholder="Tap the mic above or type a name" autocomplete="off" aria-describedby="voiceStatus"></div>
+                <div class="form-group"><label for="slotSelect">AVAILABLE COMPARTMENT</label><select id="slotSelect"><option value="Compartment 1">Compartment 1</option><option value="Compartment 2">Compartment 2</option><option value="Compartment 3">Compartment 3</option><option value="Compartment 4">Compartment 4</option></select></div>
+                <p class="slot-availability" id="slotAvailability" aria-live="polite"></p>
+                <div class="btn-grid"><button class="btn btn-add" id="addMedicationButton" type="button" onclick="submitMedication()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add medication</button></div>
+                <p class="panel-note">Your medicine will appear on the My medicines page.</p>
+            </section>
+        </section>
+
+        <section class="page" id="medicinesPage" aria-labelledby="medicinesHeading" hidden>
+            <div class="page-title"><div><span class="eyebrow">YOUR FOUR COMPARTMENTS</span><h2 id="medicinesHeading">My medicines</h2><p>Review what's assigned to your dispenser.</p></div><button class="btn btn-add" id="addAnother" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+            <section class="card schedule-card" aria-labelledby="scheduleHeading">
+                <div class="schedule-header"><div class="schedule-title-wrap"><span class="eyebrow">DISPENSER STATUS</span><span id="scheduleHeading">Active prescriptions</span><small>Medicines currently assigned to a compartment.</small></div><span class="count-chip" id="scheduleCount">0 medicines</span><button class="clear-button" id="clearAllButton" type="button" onclick="clearAllSchedules()" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>Clear all</button></div>
+                <div id="medListContainer" aria-live="polite"></div>
+            </section>
+        </section>
+    </main>
+
+    <nav class="page-tabs" aria-label="Choose a page">
+        <button class="page-tab active" id="navHome" type="button" aria-current="page" aria-controls="homePage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add medicine</button>
+        <button class="page-tab" id="navMedicines" type="button" aria-controls="medicinesPage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8m-8 4h5"/></svg>My medicines</button>
+    </nav>
+    <div class="toast-notice" id="toastNotice" role="status" aria-live="polite"><span class="toast-symbol" aria-hidden="true">&#10003;</span><span id="toastMessage"></span></div>
+
+    <script>
+        const storageKey = 'dawak.medicines';
+        let medicationList = [];
+        let awaitingVoiceResult = false;
+        let lastBridgeValue = '';
+        let toastTimer;
+        try {
+            const storedList = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            medicationList = Array.isArray(storedList) ? storedList.filter(item => typeof item === 'string') : [];
+        } catch (e) {
+            medicationList = [];
+        }
+
+        function triggerVoiceInput() {
+            if (document.getElementById('homePage').hidden) showPage('home');
+            document.getElementById('voiceButton').classList.add('is-listening');
+            document.getElementById('voiceStatus').textContent = 'Listening… speak the medicine name.';
+            awaitingVoiceResult = true;
+            if (!sendToAppInventor({ action: "START_VOICE" })) {
+                awaitingVoiceResult = false;
+                document.getElementById('voiceButton').classList.remove('is-listening');
+                document.getElementById('voiceStatus').textContent = 'Voice input is available in the installed app. You can type the name below.';
+            }
+        }
+
+        function setRecognizedMedicine(text) {
+            const inputField = document.getElementById('medText');
+            const recognizedText = String(text || '').trim();
+            inputField.value = recognizedText;
+            awaitingVoiceResult = false;
+            document.getElementById('voiceButton').classList.remove('is-listening');
+            document.getElementById('voiceStatus').textContent = recognizedText
+                ? 'Review the recognized text, edit if needed, then add it.'
+                : 'No words were recognized. Try again or type the name.';
+            inputField.focus();
+        }
+
+        window.setRecognizedMedicine = setRecognizedMedicine;
+
+        function notifyUser(message, isError = false) {
+            const notice = document.getElementById('toastNotice');
+            notice.classList.toggle('error', isError);
+            notice.querySelector('.toast-symbol').textContent = isError ? '!' : '\u2713';
+            document.getElementById('toastMessage').textContent = message;
+            notice.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => notice.classList.remove('visible'), 2800);
+        }
+
+        function submitMedication() {
+            const inputField = document.getElementById('medText');
+            const text = inputField.value.trim();
+            const slot = document.getElementById('slotSelect').value;
+
+            if (!text) {
+                notifyUser('Speak or enter a medicine name before adding it.', true);
+                return;
+            }
+
+            const slotIsUsed = medicationList.some(item => item.startsWith(slot + ':'));
+            if (slotIsUsed) {
+                notifyUser('That compartment is already in use. Please choose another.', true);
+                return;
+            }
+
+            medicationList.push(slot + ': ' + text);
+            saveMedicationList();
+            renderScheduleCards();
+
+            sendToAppInventor({
+                action: "ADD_MEDICINE",
+                text: text,
+                slot: slot
+            });
+            inputField.value = "";
+            notifyUser('Medicine added successfully to ' + slot + '.');
+        }
+
+        function clearAllSchedules() {
+            medicationList = [];
+            saveMedicationList();
+            renderScheduleCards();
+            sendToAppInventor({ action: "CLEAR_ALL" });
+        }
+
+        function deleteItem(index) {
+            medicationList.splice(index, 1);
+            saveMedicationList();
+            renderScheduleCards();
+            sendToAppInventor({
+                action: "DELETE_ITEM",
+                index: index
+            });
+        }
+
+        function sendToAppInventor(dataObj) {
+            if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+                window.AppInventor.setWebViewString(JSON.stringify(dataObj));
+                return true;
+            }
+            return false;
+        }
+
+        function saveMedicationList() {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(medicationList));
+            } catch (e) {
+                document.getElementById('voiceStatus').textContent = 'Storage is unavailable. Keep the app open to retain this list.';
+            }
+        }
+
+        function updateUI(jsonString) {
+            try {
+                medicationList = JSON.parse(jsonString);
+                renderScheduleCards();
+            } catch (e) {
+                console.error("Error parsing JSON from App Inventor", e);
+            }
+        }
+
+        function showPage(page) {
+            const home = page === 'home';
+            document.getElementById('homePage').hidden = !home;
+            document.getElementById('medicinesPage').hidden = home;
+            document.getElementById('homePage').classList.toggle('active', home);
+            document.getElementById('medicinesPage').classList.toggle('active', !home);
+            document.getElementById('navHome').classList.toggle('active', home);
+            document.getElementById('navMedicines').classList.toggle('active', !home);
+            document.getElementById('navHome').setAttribute('aria-current', home ? 'page' : 'false');
+            document.getElementById('navMedicines').setAttribute('aria-current', home ? 'false' : 'page');
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('navHome').addEventListener('click', () => showPage('home'));
+        document.getElementById('navMedicines').addEventListener('click', () => showPage('medicines'));
+        document.getElementById('addAnother').addEventListener('click', () => {
+            showPage('home');
+            document.getElementById('medText').focus();
+        });
+
+        setInterval(function() {
+            if (window.AppInventor && typeof window.AppInventor.getWebViewString === 'function') {
+                let currentData = window.AppInventor.getWebViewString();
+                if (!currentData || currentData === lastBridgeValue) return;
+                lastBridgeValue = currentData;
+                if (currentData.startsWith("[")) {
+                    try {
+                        const message = JSON.parse(currentData);
+                        if (message[0] === 'VOICE_RESULT') {
+                            setRecognizedMedicine(message[1]);
+                        } else {
+                            updateUI(currentData);
+                        }
+                    } catch (e) {
+                        if (awaitingVoiceResult) setRecognizedMedicine(currentData);
+                    }
+                } else if (awaitingVoiceResult && !currentData.startsWith('{')) {
+                    setRecognizedMedicine(currentData);
+                }
+            }
+        }, 300);
+
+        renderScheduleCards();
+
+        function renderScheduleCards() {
+            const container = document.getElementById('medListContainer');
+            container.innerHTML = '';
+            updateCompartmentOptions();
+            renderCapacitySummary();
+            document.getElementById('scheduleCount').textContent = `${medicationList.length} ${medicationList.length === 1 ? 'medicine' : 'medicines'}`;
+            document.getElementById('clearAllButton').hidden = medicationList.length === 0;
+
+            if (medicationList.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.textContent = 'No medicines added yet. Your schedule will appear here.';
+                container.appendChild(empty);
+                return;
+            }
+
+            medicationList.forEach((item, index) => {
+                let compNum = "1";
+                let compClass = "comp-1";
+                let badgeClass = "badge-1";
+
+                if (item.startsWith("Compartment 2:")) { compNum = "2"; compClass = "comp-2"; badgeClass = "badge-2"; }
+                if (item.startsWith("Compartment 3:")) { compNum = "3"; compClass = "comp-3"; badgeClass = "badge-3"; }
+                if (item.startsWith("Compartment 4:")) { compNum = "4"; compClass = "comp-4"; badgeClass = "badge-4"; }
+
+                const card = document.createElement('div');
+                card.className = `med-item ${compClass}`;
+                const badge = document.createElement('span');
+                badge.className = `comp-badge ${badgeClass}`;
+                badge.textContent = `Compartment ${compNum}`;
+                const info = document.createElement('div');
+                info.className = 'med-info';
+                info.textContent = item;
+                const remove = document.createElement('button');
+                remove.className = 'delete-btn';
+                remove.type = 'button';
+                remove.setAttribute('aria-label', `Remove medicine ${index + 1}`);
+                remove.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+                remove.addEventListener('click', () => deleteItem(index));
+                card.append(badge, info, remove);
+                container.appendChild(card);
+            });
+        }
+
+        function updateCompartmentOptions() {
+            const select = document.getElementById('slotSelect');
+            const addButton = document.getElementById('addMedicationButton');
+            const availability = document.getElementById('slotAvailability');
+            const usedSlots = new Set(medicationList.map(item => {
+                const match = /^Compartment ([1-4]):/.exec(item);
+                return match ? match[1] : '';
+            }).filter(Boolean));
+            const options = Array.from(select.options);
+            let availableCount = 0;
+
+            options.forEach(option => {
+                const slotNumber = option.value.match(/[1-4]$/)?.[0];
+                const used = usedSlots.has(slotNumber);
+                option.disabled = used;
+                option.textContent = `Compartment ${slotNumber}${used ? ' · in use' : ''}`;
+                if (!used) availableCount++;
+            });
+
+            if (select.selectedOptions[0]?.disabled) {
+                const firstAvailable = options.find(option => !option.disabled);
+                select.value = firstAvailable ? firstAvailable.value : '';
+            }
+            select.disabled = availableCount === 0;
+            addButton.disabled = availableCount === 0;
+            availability.textContent = availableCount
+                ? `${availableCount} ${availableCount === 1 ? 'compartment' : 'compartments'} available`
+                : 'All compartments are in use. Remove a medicine before adding another.';
+        }
+
+        function renderCapacitySummary() {
+            const usedSlots = new Set(medicationList.map(item => {
+                const match = /^Compartment ([1-4]):/.exec(item);
+                return match ? match[1] : '';
+            }).filter(Boolean));
+            const availableCount = Math.max(0, 4 - usedSlots.size);
+            const container = document.getElementById('capacitySlots');
+            document.getElementById('medicineCount').textContent = String(usedSlots.size).padStart(2, '0');
+            document.getElementById('usedSlotCount').textContent = String(usedSlots.size);
+            document.getElementById('availableSlotCount').textContent = String(availableCount);
+            container.replaceChildren();
+
+            for (let slot = 1; slot <= 4; slot++) {
+                const isUsed = usedSlots.has(String(slot));
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'slot-status ' + (isUsed ? 'used' : 'free');
+                button.disabled = isUsed;
+                button.setAttribute('aria-label', `Compartment ${slot}, ${isUsed ? 'in use' : 'free'}`);
+                const number = document.createElement('span');
+                number.className = 'slot-number';
+                number.textContent = String(slot).padStart(2, '0');
+                const state = document.createElement('small');
+                state.textContent = isUsed ? 'Used' : 'Free';
+                button.append(number, state);
+                if (!isUsed) {
+                    button.addEventListener('click', () => {
+                        document.getElementById('slotSelect').value = `Compartment ${slot}`;
+                        showPage('home');
+                        document.getElementById('medText').focus();
+                    });
+                }
+                container.appendChild(button);
+            }
+
+            const nextSlot = Array.from({ length: 4 }, (_, index) => index + 1).find(slot => !usedSlots.has(String(slot)));
+            document.getElementById('nextSlotLabel').textContent = nextSlot
+                ? `Next open: Compartment ${nextSlot}`
+                : 'All compartments in use';
+        }
+    </script>
+</body>
+</html>
